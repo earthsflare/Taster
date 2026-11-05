@@ -1,8 +1,4 @@
 <?php
-/**
- * Thinking about integrating this with index.php and/or making this the landing
- * page so that users can immediately slam a code in and get started.
- */
 
 session_start();
 
@@ -19,10 +15,12 @@ function event_code_exists(PDO $pdo, string $code): bool {
     return find_event_id($pdo, $code) !== null;
 }
 
-function account_exists(PDO $ae_pdo, string $ae_acc): bool {
-    $ae_stmt = $ae_pdo->prepare('SELECT 1 FROM Accounts WHERE JoinCode = ? LIMIT 1');
-    $ae_stmt->execute([$ae_acc]);
-    return (bool) $ae_stmt->fetchColumn();
+function account_exists(PDO $pdo, string $account_id): bool {
+    $stmt = $pdo->prepare(
+        'SELECT 1 FROM Accounts WHERE ID = ? LIMIT 1'
+    );
+    $stmt->execute([$account_id]);
+    return (bool) $stmt->fetchColumn();
 }
 
 function add_participant(PDO $pdo, string $event_id, ?string $account_id): string {
@@ -62,35 +60,87 @@ $animals = [
 /* ---------- FORM HANDLING ---------- */
 $errors     = [];
 $event_code = '';
+$action = '';
 
+// Returning from Auth0
+if (
+    isset($_GET['resume']) &&
+    !empty($_SESSION['pending_event_code']) &&
+    !empty($_SESSION['account_id'])
+) {
+    $event_code = $_SESSION['pending_event_code'];
+    $action = 'attend';
+}
+
+// Live event-code check
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check'])) {
-    $code  = strtoupper(trim((string) $_GET['check']));
+    $code = strtoupper(trim((string) $_GET['check']));
     $valid = false;
- 
+
     if (preg_match('/^[A-Z0-9]{6}$/', $code)) {
         try {
             $valid = event_code_exists($pdo, $code);
         } catch (PDOException $e) {
-            error_log('event-login check error: ' . $e->getMessage());
+            error_log('Event-code check error: ' . $e->getMessage());
             http_response_code(500);
             echo json_encode(['error' => 'server_error']);
             exit;
         }
     }
+    header('Content-Type: application/json');
     echo json_encode(['valid' => $valid]);
     exit;
 }
 
+// Form submitted from index.php
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    
     $action = $_POST['action'] ?? '';
     $event_code = strtoupper(trim($_POST['event_code'] ?? ''));
+}
+
+// Process either a submitted form or an Auth0 return
+if (in_array($action, ['attend', 'anonymous'], true)) {
+    if (!preg_match('/^[A-Z0-9]{6}$/', $event_code)) {
+        $errors[] = 'Please enter a valid six-character event code.';
+    }
 
     $account_id = null;
     $event_id = null;
     $participant_id = null;
 
-    // Add participants to database
+    if ($errors === []) {
+        $event_id = find_event_id($pdo, $event_code);
+
+        if ($event_id === null) {
+            $errors[] = 'That Event Code was not found.';
+        }
+    }
+
+    /*
+     * A registered attendee must authenticate before their
+     * participant record can be created.
+     */
+    if (
+        $errors === [] &&
+        $action === 'attend' &&
+        empty($_SESSION['account_id'])
+    ) {
+        $_SESSION['pending_event_code'] = $event_code;
+
+        header('Location: login.php?role=attendee');
+        exit;
+    }
+
+    $account_id = null;
+
+    if ($errors === [] && $action === 'attend') {
+        $account_id = (string) $_SESSION['account_id'];
+
+        if (!account_exists($pdo, $account_id)) {
+            $errors[] = 'Your account was not found.';
+        }
+    }
+
     if ($errors === []) {
         try {
             $pdo->beginTransaction();
@@ -104,46 +154,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // TODO: Check if the event is open
 
             // Check if the account exists
-            $account_id = 'dev-account-001'; // Placeholder for testing, remove after account integration
-            if ($action === 'attend' && !account_exists($pdo, $account_id)) {
-                $errors[] = 'Your account was not found.';
-            }
-            error_log("Event ID:" . $event_id);
+            //$account_id = 'dev-account-001'; // Placeholder for testing, remove after account integration
+            //if ($action === 'attend' && !account_exists($pdo, $account_id)) {
+            //    $errors[] = 'Your account was not found.';
+            //}
+            //error_log("Event ID:" . $event_id);
             if (empty($errors) && in_array($action, ['attend', 'anonymous'], true)) {
-                $participant_id = add_participant($pdo, $event_id, $action === 'attend' ? $account_id : null);
+                $participant_id = add_participant(
+                    $pdo,
+                    $event_id,
+                    $action === 'attend' ? $account_id : null
+                );
             }
 
             $pdo->commit();
-
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
             throw $error;
         }
-    }
-    
-    // Page handling
-    if ($errors === []) {
+        $_SESSION['event_code'] = $event_code;
+        $_SESSION['event_id'] = $event_id;
+        $_SESSION['participant_id'] = $participant_id;
+
         if ($action === 'attend') {
-            $_SESSION['event_code'] = $event_code;
-            $_SESSION['participant_id'] = $participant_id;
-            $_SESSION['account_id'] = 'dev-account-001'; // replace when accounts
             unset($_SESSION['anonymous']);
-            header('Location: ' . $login_url);
-            exit;
-        } elseif ($action === 'anonymous') {
-            $_SESSION['event_code'] = $event_code;
-            $_SESSION['participant_id'] = $participant_id;
-            if (empty($_SESSION['anonymous']) || empty($_SESSION['account_id'])) {
-                $_SESSION['username']   = 'Anonymous' . $animals[random_int(0, count($animals) - 1)];
-            }
-            $_SESSION['anonymous']  = true;
-            header('Location: ' . $login_url);
-            exit;
+            unset($_SESSION['pending_event_code']);
         } else {
-            $errors[] = 'Please choose one of the options.';
+            $_SESSION['username'] =
+                'Anonymous' .
+                $animals[random_int(0, count($animals) - 1)];
+
+            $_SESSION['anonymous'] = true;
         }
+
+        header('Location: event-lobby.php');
+        exit;
     }
 }
 
@@ -193,7 +240,7 @@ ob_start();
         show('Checking\u2026', '');
         timer = setTimeout(function () {
             controller = new AbortController();
-            fetch(window.location.pathname + '?check=' + encodeURIComponent(code), {
+            fetch('join.php?check=' + encodeURIComponent(code), {
                 signal: controller.signal,
                 credentials: 'same-origin',
                 headers: { 'Accept': 'application/json' }

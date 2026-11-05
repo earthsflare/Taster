@@ -1,5 +1,6 @@
 <?php
 
+declare(strict_types=1);
 session_start();
 
 require_once __DIR__ . '/config/event-helpers.php';
@@ -28,6 +29,15 @@ ob_start();
 
 <?php
 $page_content = ob_get_clean();
+
+if (!isset($_SESSION['account_id'])) {
+    $_SESSION['target_role'] = 'host';
+    header('Location: login.php?role=host');
+    exit;
+}
+
+header('Location: create-event.php');
+exit;
 
 // needs to be at the bottom
 require __DIR__ . '/layout.php';

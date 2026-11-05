@@ -1,25 +1,33 @@
 <?php
-
+declare(strict_types=1);
 session_start();
 
 require_once __DIR__ . '/config/event-helpers.php';
 
-$pdo->beginTransaction();
-$stmt = $pdo->prepare('SELECT * FROM Events WHERE JoinCode = ? LIMIT 1');
-$stmt->execute([$_SESSION['event_code']]);
-$event = $stmt->fetch();
+$eventID = (string) ($_SESSION['event_id'] ?? '');
+$participantID = (string) ($_SESSION['participant_id'] ?? '');
 
-error_log(print_r($event, true)); //DEBUG
-
-if ($event['State'] !== 'open' || empty($event['JoinCode'])) {
-    http_response_code(409);
-    exit('This event is not open.');
+if ($eventID === '' || $participantID === '') {
+    header('Location: index.php');
+    exit;
 }
 
-/* ---------- PAGE SETTINGS ---------- */
-$page_title   = $event['Title'];
-$page_heading = 'Welcome to ' . $event['Title'];
-$body_class   = 'centered';
+// Authorize access through event participation rather than event ownership.
+$stmt = $pdo->prepare(
+    'SELECT e.ID, e.Title, e.Type, e.State, p.AccountID
+     FROM Events e
+     JOIN Participants p ON p.EventID = e.ID
+     WHERE e.ID = ? AND p.ID = ?
+     LIMIT 1'
+);
+$stmt->execute([$eventID, $participantID]);
+$event = $stmt->fetch();
+
+if (!$event) {
+    unset($_SESSION['event_id'], $_SESSION['participant_id'], $_SESSION['event_code']);
+    http_response_code(403);
+    exit('You are not registered for this event.');
+}
 
 /* ---------- FORM HANDLING ---------- */
 $errors     = [];
@@ -28,12 +36,26 @@ $event_code = '';
 /* ---------- PAGE CONTENT ---------- */
 ob_start();
 ?>
+
+<h1><?= html($event['Title']) ?></h1>
+<p>Event type: <strong><?= html($event['Type']) ?></strong></p>
 <p>Event state: <strong><?= html($event['State']) ?></strong></p>
 
-<h2>Join code</h2>
-<p class="join-code"><?= html($event['JoinCode']) ?></p>
+<?php if (!empty($_SESSION['anonymous'])): ?>
+    <p>
+        Participating as
+        <strong><?= html($_SESSION['username'] ?? 'Anonymous attendee') ?></strong>
+    </p>
+<?php endif; ?>
 
-<?php
-$page_content = ob_get_clean();
+<?php if ($event['State'] === 'open'): ?>
+    <h2>Event actions</h2>
+    <p><a href="reviews.php">View or submit beer reviews</a></p>
+<?php else: ?>
+    <p>This event is no longer open for new reviews.</p>
+    <p><a href="reviews.php">View event reviews</a></p>
+<?php endif; ?>
 
-require __DIR__ . '/layout.php';
+<p><a href="index.php">Return home</a></p>
+
+<?php pageEnd(); ?>
