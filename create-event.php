@@ -5,6 +5,7 @@ session_start();
 require_once __DIR__ . '/config/event-helpers.php';
 
 $accountID = requireAccountID();
+$anonymousReviews = false;
 $errors = [];
 $title = '';
 $type = '';
@@ -26,22 +27,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($errors === []) {
         $eventID = generateID();
+        $hostParticipantID = generateID();
         $hostID = $_SESSION['account_id'];
 
         $pdo->beginTransaction();
 
         try {
             $statement = $pdo->prepare(
-                'INSERT INTO Events (ID, Title, Type, State, HostID)
-                 VALUES (?, ?, ?, \'draft\', NULL)'
+                'INSERT INTO Events 
+                    (ID, Title, Type, State,AnonymousReviews, HostID)
+                 VALUES (?, ?, ?, ?, ?, NULL)'
             );
-            $statement->execute([$eventID, $title, $type]);
+            $statement->execute([
+                $eventID,
+                $title,
+                $type,
+                'draft',
+                $anonymousReviews ? 1 : 0,
+            ]);
 
             $statement = $pdo->prepare(
                 'INSERT INTO Participants (ID, EventID, AccountID)
                  VALUES (?, ?, ?)'
             );
-            $statement->execute([$hostID, $eventID, $accountID]);
+            $statement->execute([$hostParticipantID, $eventID, $hostID]);
 
             $statement = $pdo->prepare(
                 'UPDATE Events SET HostID = ? WHERE ID = ?'
@@ -89,6 +98,10 @@ pageStart('Create an event');
             <option value="festival" <?= $type === 'festival' ? 'selected' : '' ?>>Beer festival</option>
             <option value="tour" <?= $type === 'tour' ? 'selected' : '' ?>>Beer tour</option>
         </select>
+    </label>
+    <label>
+        <input type="checkbox" name="anonymous_reviews" value="1" <?= $anonymousReviews ? 'checked' : '' ?>>
+    Hide reviewer names from event reviews
     </label>
 
     <button type="submit">Create draft event</button>

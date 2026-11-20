@@ -14,7 +14,7 @@ if ($eventID === '' || $participantID === '') {
 
 // Authorize access through event participation rather than event ownership.
 $stmt = $pdo->prepare(
-    'SELECT e.ID, e.Title, e.Type, e.State, p.AccountID
+    'SELECT e.ID, e.Title, e.Type, e.State, e.HostID, e.AnonymousReviews, p.AccountID
      FROM Events e
      JOIN Participants p ON p.EventID = e.ID
      WHERE e.ID = ? AND p.ID = ?
@@ -31,7 +31,32 @@ if (!$event) {
 
 /* ---------- FORM HANDLING ---------- */
 $errors     = [];
-$event_code = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireValidCsrfToken();
+
+    $isHost = (string) $event['HostID'] === $participantID;
+
+    if (!$isHost) {
+        http_response_code(403);
+        exit('Only the event host can close this event.');
+    }
+
+    if ($event['State'] !== 'open') {
+        http_response_code(409);
+        exit('This event is not open.');
+    }
+
+    if ($errors === []) {
+        $statement->execute([
+            'closed',
+            $eventID,
+            $participantID,
+            'open',
+        ]);
+        redirect('event-lobby.php');
+    }
+}
 
 /* ---------- PAGE CONTENT ---------- */
 ob_start();
@@ -50,6 +75,13 @@ ob_start();
 
 <?php if ($event['State'] === 'open'): ?>
     <h2>Event actions</h2>
+
+    <form method="post">
+        <input type="hidden"
+                name="csrf_token"
+                value="<?= html(csrfToken()) ?>">
+        <button type="submit">Close event</button>
+    </form>
     <p><a href="reviews.php">View or submit beer reviews</a></p>
 <?php else: ?>
     <p>This event is no longer open for new reviews.</p>
@@ -57,5 +89,7 @@ ob_start();
 <?php endif; ?>
 
 <p><a href="index.php">Return home</a></p>
+
+<?php require __DIR__ . '/layout.php'; ?>
 
 <?php pageEnd(); ?>

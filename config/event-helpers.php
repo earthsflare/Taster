@@ -68,13 +68,19 @@ function eventForHost(PDO $pdo, string $eventID, string $accountID): array
     $statement = $pdo->prepare(
         'SELECT e.*
          FROM Events e
-         JOIN Participants host ON host.ID = e.HostID
+         JOIN Participants host ON host.AccountID = e.HostID
          WHERE e.ID = ? AND host.AccountID = ?'
     );
     $statement->execute([$eventID, $accountID]);
     $event = $statement->fetch();
 
     if (!$event) {
+        $debugValues = [
+            'eventID' => $eventID,
+            'accountID' => $accountID,
+        ]; 
+            
+        error_log('[eventForHost] No matching host event: ' . json_encode($debugValues));
         http_response_code(403);
         exit('You do not have permission to edit this event.');
     }
