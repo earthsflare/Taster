@@ -157,6 +157,19 @@ pageStart('Create an event');
     .event-form button {
         margin-top: 0.2rem !important;
     }
+    .event-form label.anonymous-toggle {
+        display: inline-flex;
+        flex-directions:row;
+        align-items:center;
+        gap: 8px;
+        width: fit-content;
+        font-weight:600;
+    }
+    .event-form label.anonymous-toggle input[type="checkbox"] {
+        width: auto;
+        padding: 0;
+        margin: 0;
+    }
 
     @media (max-width: 700px) {
         .event-form-page {
@@ -198,6 +211,10 @@ pageStart('Create an event');
                 <option value="festival" <?= $type === 'festival' ? 'selected' : '' ?>>Beer festival</option>
                 <option value="tour" <?= $type === 'tour' ? 'selected' : '' ?>>Beer tour</option>
             </select>
+        </label>
+        <label class="anonymous-toggle">
+            <input type="checkbox" name="anonymous_reviews" value="1" <? $anonymousReviews : ? 'checked' : '' ?>>
+            <span>Hide reviewer names from event reviews</span>
         </label>
 
         <button type="submit">Create draft event</button>
