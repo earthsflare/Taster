@@ -4,49 +4,102 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/event-helpers.php';
 
 $accountId = requireAccountID();
-$eventId = trim((string) ($_GET['event_id'] ?? $_POST['event_id'] ?? ''));
+
+$eventId = trim((string) (
+    $_GET['event_id'] ?? $_POST['event_id'] ?? ''
+));
+
+$containerId = trim((string) (
+    $_GET['container_id'] ?? $_POST['container_id'] ?? ''
+));
+
 $error = '';
+
+if ($eventId === '' && $containerId === '') {
+    exit('Missing event or container.');
+}
+
+if ($eventId !== '') {
+    $event = eventForHost($pdo, $eventId, $accountId);
+    requireDraft($event);
+} else {
+    $container = containerForHost($pdo, $containerId, $accountId);
+
+    if (($container['EventState'] ?? '') !== 'draft') {
+        exit('This event is no longer a draft.');
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requireValidCsrfToken();
 
-    $name = trim($_POST['name'] ?? '');
-    $brewery = trim($_POST['brewery'] ?? '');
-    $type = trim($_POST['type'] ?? '');
-    $abv = trim($_POST['abv'] ?? '');
-    $ibu = trim($_POST['ibu'] ?? '');
-    $description = trim($_POST['description'] ?? '');
+    $name = trim((string) ($_POST['name'] ?? ''));
+    $brewery = trim((string) ($_POST['brewery'] ?? ''));
+    $type = trim((string) ($_POST['type'] ?? ''));
+    $abv = trim((string) ($_POST['abv'] ?? ''));
+    $ibu = trim((string) ($_POST['ibu'] ?? ''));
+    $description = trim((string) ($_POST['description'] ?? ''));
 
     if ($name === '' || $type === '') {
         $error = 'Name and type are required.';
     } else {
         $beerId = bin2hex(random_bytes(16));
 
-        $statement = $pdo->prepare(
-            'INSERT INTO BeerCatalog
-            (ID, Name, Brewery, Type, ABV, IBU, Description, AccountID)
-            VALUES (?, ?, ?, ?, NULLIF(?, \'\'), NULLIF(?, \'\'), ?, ?)'
-        );
+        $pdo->beginTransaction();
 
-        $statement->execute([
-            $beerId,
-            $name,
-            $brewery,
-            $type,
-            $abv,
-            $ibu,
-            $description,
-            $accountId
-        ]);
-
-        if ($eventId !== '') {
-            redirect(
-                'beer_selection.php?event_id=' .
-                urlencode($eventId)
+        try {
+            $insertBeer = $pdo->prepare(
+                'INSERT INTO BeerCatalog
+                (ID, Name, Brewery, Type, ABV, IBU, Description, AccountID)
+                VALUES (?, ?, ?, ?, NULLIF(?, \'\'),
+                        NULLIF(?, \'\'), ?, ?)'
             );
-        }
 
-        redirect('beer_catalog.php');
+            $insertBeer->execute([
+                $beerId,
+                $name,
+                $brewery,
+                $type,
+                $abv,
+                $ibu,
+                $description,
+                $accountId
+            ]);
+
+            if ($eventId !== '') {
+                $insertSelection = $pdo->prepare(
+                    'INSERT INTO ContainerBeers
+                    (ContainerID, EventID, BeerID)
+                    VALUES (NULL, ?, ?)'
+                );
+
+                $insertSelection->execute([$eventId, $beerId]);
+
+                $location = 'beer_selection.php?event_id=' .
+                    urlencode($eventId);
+            } else {
+                $insertSelection = $pdo->prepare(
+                    'INSERT INTO ContainerBeers
+                    (ContainerID, EventID, BeerID)
+                    VALUES (?, NULL, ?)'
+                );
+
+                $insertSelection->execute([$containerId, $beerId]);
+
+                $location = 'beer_selection.php?container_id=' .
+                    urlencode($containerId);
+            }
+
+            $pdo->commit();
+
+            redirect($location . '&saved=1');
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $error;
+        }
     }
 }
 
@@ -71,6 +124,12 @@ pageStart('Create Custom Beer');
             type="hidden"
             name="event_id"
             value="<?= html($eventId) ?>"
+        >
+    <?php else: ?>
+        <input
+            type="hidden"
+            name="container_id"
+            value="<?= html($containerId) ?>"
         >
     <?php endif; ?>
 
