@@ -339,7 +339,7 @@ $reviews = $stmt->fetchAll();
                         <?php if ($accountID !== null): ?>
                             <div class="review-action-group">
                                 <form method="post"><input type="hidden" name="action" value="upvote"><input type="hidden" name="review_id" value="<?= h($review['ID']) ?>"><button type="submit"><?= $review['HasUpvoted'] ? 'Remove Upvote' : 'Upvote' ?> (<?= (int) $review['Upvotes'] ?>)</button></form>
-                                <?php if ((string) $review['ReviewAccountID'] === $accountID): ?><a class="edit-button" href="edit-review.php?id=<?= h($review['ID']) ?>&return=reviews">Edit</a><?php endif; ?>
+                                <?php if ($event['State'] === 'open' && (string) $review['ReviewAccountID'] === $accountID): ?><a class="edit-button" href="edit-review.php?id=<?= h($review['ID']) ?>&return=reviews">Edit</a><?php endif; ?>
                             </div>
                             <?php if ((string) $review['ReviewAccountID'] === $accountID): ?><form method="post" onsubmit="return confirm('Are you sure you want to delete this review? This action cannot be undone.');"><input type="hidden" name="action" value="delete_review"><input type="hidden" name="review_id" value="<?= h($review['ID']) ?>"><button type="submit" class="delete-button">Delete</button></form><?php endif; ?>
                         <?php else: ?><em>Log in to upvote reviews.</em><?php endif; ?>

@@ -22,7 +22,7 @@ function h(mixed $value): string { return htmlspecialchars((string) $value, ENT_
 
 $stmt = $pdo->prepare(
     'SELECT r.ID, r.Rating, r.Quantity, r.QuantityUnit, r.Comment,
-            b.Name AS BeerName, e.Title AS EventTitle
+            b.Name AS BeerName, e.Title AS EventTitle, e.State AS EventState
      FROM Reviews r
      JOIN Participants p ON p.ID = r.ParticipantID
      JOIN Events e ON e.ID = p.EventID
@@ -32,6 +32,10 @@ $stmt = $pdo->prepare(
 $stmt->execute([$reviewID, $accountID]);
 $review = $stmt->fetch();
 if (!$review) { http_response_code(404); exit('You do not have permission to edit this review.'); }
+if ($review['EventState'] !== 'open') {
+    http_response_code(403);
+    exit('This event is closed. Reviews from archived events cannot be edited.');
+}
 
 $message = '';
 $isError = false;
