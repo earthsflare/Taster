@@ -7,7 +7,7 @@
     <!-- Link to the external stylesheet -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="about-page">
  
     <div class="top-nav">
         <a href="index.php" class="back-link">&larr; Return to Landing Page</a>

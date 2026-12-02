@@ -21,10 +21,11 @@ body {
     color: #222;
 }
 .about-card {
-    background: #ffffff;
+    background: rgba(255, 248, 225, 0.9);
+    border: 1px solid #C4A135;
     border-radius: 10px;
     padding: 1.75rem 2rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 12px rgba(27, 58, 107, 0.12);
     max-width: 960px;
     width: 100%;
     margin-bottom: 1.5rem;
@@ -37,11 +38,11 @@ body {
 .about-card h2 {
     margin-top: 0;
     margin-bottom: 0.75rem;
-    color: #1e293b;
+    color: #1B3A6B;
     font-size: 1.35rem;
 }
 .about-card p {
-    color: #475569;
+    color: #2c3e5c;
     font-size: 1.05rem;
     line-height: 1.6;
     margin: 0;
@@ -51,7 +52,7 @@ body {
 }
 .about-card h3 {
     margin: 1.25rem 0 0.5rem;
-    color: #1e293b;
+    color: #1B3A6B;
     font-size: 1.15rem;
 }
 .about-card ul {
@@ -59,7 +60,7 @@ body {
     margin: 0.75rem auto 0;
     max-width: 820px;
     padding-left: 1.5rem;
-    color: #475569;
+    color: #2c3e5c;
     font-size: 1rem;
     line-height: 1.6;
 }
@@ -67,14 +68,15 @@ body {
     margin-bottom: 0.5rem;
 }
 .about-card strong {
-    color: #1e293b;
+    color: #1B3A6B;
 }
 .about-card a {
-    color: #2563eb;
+    color: #A31C2B;
     text-decoration: none;
     font-weight: 600;
 }
 .about-card a:hover {
+    color: #7e1520;
     text-decoration: underline;
 }
 .value-block {
@@ -99,22 +101,22 @@ body {
     gap: 0.75rem;
 }
 .blog-item {
-    border: 1px solid #e2e8f0;
+    border: 1px solid #D4B96A;
     border-radius: 8px;
-    background: #f8fafc;
+    background: rgba(239, 224, 176, 0.6);
     overflow: hidden;
     transition: all 0.2s ease;
 }
 .blog-item[open] {
-    background: #ffffff;
-    border-color: #cbd5e1;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    background: rgba(255, 248, 225, 1);
+    border-color: #C4A135;
+    box-shadow: 0 2px 6px rgba(27, 58, 107, 0.12);
 }
 .blog-item summary {
     padding: 0.85rem 1.25rem;
     cursor: pointer;
     font-weight: 600;
-    color: #1e293b;
+    color: #1B3A6B;
     list-style: none;
     display: flex;
     justify-content: space-between;
@@ -129,20 +131,20 @@ body {
     content: "+";
     font-size: 1.25rem;
     font-weight: 400;
-    color: #64748b;
+    color: #A31C2B;
 }
 .blog-item[open] summary::after {
     content: "\2212";
 }
 .blog-item summary:hover {
-    background-color: #f1f5f9;
+    background-color: rgba(212, 185, 106, 0.25);
 }
 .blog-content {
     padding: 0.75rem 1.25rem 1.25rem;
-    color: #475569;
+    color: #2c3e5c;
     line-height: 1.65;
     font-size: 0.95rem;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid #E8D5A0;
 }
 .blog-content p {
     text-align: left;
@@ -151,7 +153,7 @@ body {
 .section-title {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #222;
+    color: #1B3A6B;
     margin: 1rem 0 1.5rem;
     text-align: center;
 }
@@ -163,10 +165,11 @@ body {
     max-width: 960px;
 }
 .card {
-    background: #ffffff;
+    background: rgba(255, 248, 225, 0.9);
+    border: 1px solid #C4A135;
     border-radius: 10px;
     padding: 1.5rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 12px rgba(27, 58, 107, 0.12);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -178,24 +181,25 @@ body {
     border-radius: 50%;
     object-fit: cover;
     margin-bottom: 1rem;
-    border: 3px solid #e2e8f0;
+    border: 3px solid #C4A135;
 }
 .name {
     font-size: 1.15rem;
     font-weight: 600;
+    color: #1B3A6B;
     margin: 0.25rem 0;
 }
 .role {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #2563eb;
+    color: #A31C2B;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 0.75rem;
 }
 .bio {
     font-size: 0.9rem;
-    color: #64748b;
+    color: #5c4f2e;
     line-height: 1.4;
     margin: 0;
 }
@@ -217,12 +221,29 @@ body {
 }
 .back-link {
     text-decoration: none;
-    color: #2563eb;
+    color: #1B3A6B;
     font-weight: 500;
     font-size: 0.95rem;
 }
 .back-link:hover {
+    color: #0f2347;
     text-decoration: underline;
+}
+
+/* About page: Coors Banquet palette, scoped so account.php's shared
+   body/.header rules keep their current look */
+body.about-page {
+    background-color: #E8D5A0;
+    background-image:
+        radial-gradient(ellipse at top, #EFE0B0 0%, #E8D5A0 50%, #D4B96A 100%);
+    background-attachment: fixed;
+    color: #2c3e5c;
+}
+.about-page .header h1 {
+    color: #1B3A6B;
+}
+.about-page .header p {
+    color: #A31C2B;
 }
 
 /*Account details page*/ 
