@@ -41,6 +41,24 @@ pageStart('Add ' . $label);
 ?>
 
 <style>
+    :root {
+        --cream-page: #e8d5a0;
+        --cream-page-light: #efe0b0;
+        --gold: #c4a135;
+        --navy: #1b3a6b;
+        --navy-dark: #0f2347;
+        --red: #a31c2b;
+    }
+
+    body {
+        background-color: var(--cream-page) !important;
+        background-image: radial-gradient(ellipse at top, var(--cream-page-light) 0%, var(--cream-page) 50%, #d4b96a 100%) !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+        background-size: cover !important;
+        color: var(--navy) !important;
+    }
+
     .container-form-page {
         max-width: 1100px;
         margin: 0 auto;
@@ -77,8 +95,10 @@ pageStart('Add ' . $label);
         box-sizing: border-box;
         width: 100%;
         padding: 0.75rem;
-        border: 1px solid #777;
+        border: 1px solid var(--gold);
         border-radius: 0;
+        background: rgba(255, 248, 225, 0.9);
+        color: var(--navy);
         font: inherit;
     }
 
@@ -87,13 +107,24 @@ pageStart('Add ' . $label);
     .container-error {
         display: inline-block;
         padding: 0.65rem 1rem;
-        border: 1px solid #777;
+        border: 1px solid var(--gold);
         border-radius: 3px;
-        background: #fff;
-        color: #111;
+        background: var(--navy);
+        color: #fff;
+        font-weight: 600;
         text-decoration: none;
         cursor: pointer;
         font-size: 1rem;
+    }
+
+    .container-form-page .button {
+        background: transparent;
+        color: var(--navy);
+    }
+
+    .container-form-page .button:hover {
+        background: var(--navy);
+        color: #fff;
     }
 
     .container-form button {
@@ -124,7 +155,7 @@ pageStart('Add ' . $label);
     }
 
     .container-form input.invalid {
-        border: 2px solid #111;
+        border: 2px solid var(--red);
     }
 
     @keyframes container-field-shake {
@@ -158,7 +189,7 @@ pageStart('Add ' . $label);
 </style>
 
 <main class="container-form-page">
-<h1>Add a <?= html($label) ?></h1>
+<h1>Add a <?= $isFestival ? 'Stand' : 'Tour Stop' ?></h1>
 
     <?php if ($errorMessage !== ''): ?>
         <p class="container-error"><?= html($errorMessage) ?></p>
@@ -183,9 +214,9 @@ pageStart('Add ' . $label);
         </label>
 
         <div class="action-row">
-            <button type="submit">Create and choose beers</button>
+            <button type="submit">Create and Choose Beers</button>
             <a class="button" href="edit-containers.php?event=<?= urlencode($eventID) ?>">
-                Back to <?= $isFestival ? 'festival stands' : 'tour stops' ?>
+                Back to <?= $isFestival ? 'Festival Stands' : 'Tour Stops' ?>
             </a>
         </div>
     </form>

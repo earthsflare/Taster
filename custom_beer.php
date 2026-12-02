@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/config/event-helpers.php';
@@ -14,6 +15,12 @@ $containerId = trim((string) (
 ));
 
 $error = '';
+$name = '';
+$brewery = '';
+$type = '';
+$abv = '';
+$ibu = '';
+$description = '';
 
 if ($eventId === '' && $containerId === '') {
     exit('Missing event or container.');
@@ -41,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim((string) ($_POST['description'] ?? ''));
 
     if ($name === '' || $type === '') {
-        $error = 'Name and type are required.';
+        $error = 'Name and type are required';
     } else {
         $beerId = bin2hex(random_bytes(16));
 
@@ -106,13 +113,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 pageStart('Create Custom Beer');
 ?>
 
+<style>
+    .custom-beer-notice {
+        padding: 0.75rem;
+        border: 1px solid var(--gold);
+        background: rgba(255, 248, 225, 0.9);
+        color: var(--red);
+        opacity: 1;
+        transition: opacity 0.3s ease;
+    }
+
+    .custom-beer-notice.is-hidden {
+        opacity: 0;
+    }
+</style>
+
 <h1>Create Custom Beer</h1>
 
 <?php if ($error !== ''): ?>
-    <p><?= html($error) ?></p>
+    <p class="custom-beer-notice"><?= html($error) ?></p>
 <?php endif; ?>
 
-<form method="POST">
+<form method="POST" novalidate>
     <input
         type="hidden"
         name="csrf_token"
@@ -136,46 +158,58 @@ pageStart('Create Custom Beer');
     <p>
         <label>
             Name<br>
-            <input type="text" name="name" required>
+            <input type="text" name="name" required value="<?= html($name) ?>">
         </label>
     </p>
 
     <p>
         <label>
             Brewery<br>
-            <input type="text" name="brewery">
+            <input type="text" name="brewery" value="<?= html($brewery) ?>">
         </label>
     </p>
 
     <p>
         <label>
             Type<br>
-            <input type="text" name="type" required>
+            <input type="text" name="type" required value="<?= html($type) ?>">
         </label>
     </p>
 
     <p>
         <label>
             ABV<br>
-            <input type="number" name="abv" step="0.01" min="0">
+            <input type="number" name="abv" step="0.01" min="0" value="<?= html($abv) ?>">
         </label>
     </p>
 
     <p>
         <label>
             IBU<br>
-            <input type="number" name="ibu" step="0.01" min="0">
+            <input type="number" name="ibu" step="0.01" min="0" value="<?= html($ibu) ?>">
         </label>
     </p>
 
     <p>
         <label>
             Description<br>
-            <textarea name="description"></textarea>
+            <textarea name="description"><?= html($description) ?></textarea>
         </label>
     </p>
 
     <button type="submit">Create Beer</button>
 </form>
+
+<?php if ($error !== ''): ?>
+<script>
+    const customBeerNotice = document.querySelector('.custom-beer-notice');
+
+    window.setTimeout(() => {
+        customBeerNotice.classList.add('is-hidden');
+
+        window.setTimeout(() => customBeerNotice.remove(), 300);
+    }, 3500);
+</script>
+<?php endif; ?>
 
 <?php pageEnd(); ?>
