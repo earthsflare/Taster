@@ -13,10 +13,6 @@ if ($eventID === '') {
 
 $event = eventForHost($pdo, $eventID, $accountID);
 
-if ($event['State'] !== 'open' || empty($event['JoinCode'])) {
-    http_response_code(409);
-    exit('This event is not open.');
-}
 
 /* ---------- FORM HANDLING ---------- */
 $errors     = [];
@@ -28,13 +24,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$isHost) {
         http_response_code(403);
-        exit('Only the event host can close this event.');
+        exit('Only the event host can change the event state.');
     }
 
-    if ($event['State'] !== 'open') {
-        http_response_code(409);
-        exit('This event is not open.');
-    }
+    $currentState = (string) $event['State'];
+    $nextState = $currentState === 'open' ? 'closed' : 'open';
 
     if ($errors === []) {
         $statement = $pdo->prepare(
@@ -44,12 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         $statement->execute([
-            'closed',
+            $nextState,
             $eventID,
-            $participantID,
-            'open',
+            $accountID,
+            $currentState,
         ]);
-        redirect('event-lobby.php');
+        redirect('host-lobby.php');
     }
 }
 
@@ -71,6 +65,12 @@ pageStart('Host lobby');
 
 <h1><?= html($event['Title']) ?></h1>
 <p>Event state: <strong><?= html($event['State']) ?></strong></p>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="<?= html(csrfToken()) ?>">
+    <button type="submit">
+        <?= $event['State'] === 'open' ? 'Close event' : 'Open event' ?>
+    </button>
+</form>
 
 <h2>Join code</h2>
 <p class="join-code"><?= html($event['JoinCode']) ?></p>
@@ -79,14 +79,13 @@ pageStart('Host lobby');
 <p><a href="<?= html($joinURL) ?>"><?= html($joinURL) ?></a></p>
 
 <h2>Host actions</h2>
-<p><a href="reviews.php">View or submit reviews</a></p>
+<?php if ($event['State'] === 'open'): ?>
+    <p><a href="reviews.php">View or submit reviews</a></p>
+<?php else: ?>
+    <p> This event is no longer open for new reviews.</p>
+    <p><a href="reviews.php">View event reviews</a></p>
+<?php endif; ?>
 <p><a href="index.php">Return home</a></p>
 
-<?php if ($event['State'] === 'open'): ?>
-    <form method="post">
-        <input type="hidden" name="csrf_token" value="<?= html(csrfToken()) ?>">
-        <button type="submit">Close event</button>
-    </form>
-<?php endif; ?>
 
 <?php pageEnd(); ?>
