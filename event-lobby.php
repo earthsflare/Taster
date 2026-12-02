@@ -46,13 +46,6 @@ ob_start();
 
 <?php if ($event['State'] === 'open'): ?>
     <h2>Event actions</h2>
-
-    <form method="post">
-        <input type="hidden"
-                name="csrf_token"
-                value="<?= html(csrfToken()) ?>">
-        <button type="submit">Close event</button>
-    </form>
     <p><a href="reviews.php">View or submit beer reviews</a></p>
 <?php else: ?>
     <p>This event is no longer open for new reviews.</p>

@@ -87,5 +87,6 @@ pageStart('Host lobby');
 <?php endif; ?>
 <p><a href="index.php">Return home</a></p>
 
+<?php require __DIR__ . '/layout.php'; ?>
 
 <?php pageEnd(); ?>
