@@ -18,6 +18,41 @@ if ($event['State'] !== 'open' || empty($event['JoinCode'])) {
     exit('This event is not open.');
 }
 
+/* ---------- FORM HANDLING ---------- */
+$errors     = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireValidCsrfToken();
+
+    $isHost = (string) $event['HostID'] === $accountID;
+
+    if (!$isHost) {
+        http_response_code(403);
+        exit('Only the event host can close this event.');
+    }
+
+    if ($event['State'] !== 'open') {
+        http_response_code(409);
+        exit('This event is not open.');
+    }
+
+    if ($errors === []) {
+        $statement = $pdo->prepare(
+            'UPDATE Events
+            Set State = ?
+            WHERE ID = ? AND HostID = ? AND State = ?'
+        );
+
+        $statement->execute([
+            'closed',
+            $eventID,
+            $participantID,
+            'open',
+        ]);
+        redirect('event-lobby.php');
+    }
+}
+
 // Give the host the same active-event context used by reviews.php.
 $_SESSION['event_id'] = (string) $event['ID'];
 $_SESSION['event_code'] = (string) $event['JoinCode'];
@@ -46,5 +81,12 @@ pageStart('Host lobby');
 <h2>Host actions</h2>
 <p><a href="reviews.php">View or submit reviews</a></p>
 <p><a href="index.php">Return home</a></p>
+
+<?php if ($event['State'] === 'open'): ?>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="<?= html(csrfToken()) ?>">
+        <button type="submit">Close event</button>
+    </form>
+<?php endif; ?>
 
 <?php pageEnd(); ?>

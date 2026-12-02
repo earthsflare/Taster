@@ -29,35 +29,6 @@ if (!$event) {
     exit('You are not registered for this event.');
 }
 
-/* ---------- FORM HANDLING ---------- */
-$errors     = [];
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    requireValidCsrfToken();
-
-    $isHost = (string) $event['HostID'] === $participantID;
-
-    if (!$isHost) {
-        http_response_code(403);
-        exit('Only the event host can close this event.');
-    }
-
-    if ($event['State'] !== 'open') {
-        http_response_code(409);
-        exit('This event is not open.');
-    }
-
-    if ($errors === []) {
-        $statement->execute([
-            'closed',
-            $eventID,
-            $participantID,
-            'open',
-        ]);
-        redirect('event-lobby.php');
-    }
-}
-
 /* ---------- PAGE CONTENT ---------- */
 ob_start();
 ?>
