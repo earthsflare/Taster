@@ -116,6 +116,14 @@ if ($eventID !== '') {
 
         urlencode((string) $container['EventID']);
 
+    $backLabel = ($container['EventType'] ?? '') === 'festival'
+        ? 'Back to Festival Stands'
+        : 'Back to Tour Stops';
+
+}
+
+if ($eventID !== '') {
+    $backLabel = 'Back to Event Setup';
 }
 
 
@@ -129,11 +137,11 @@ $error = '';
 
 $status = (string) ($_GET['status'] ?? '');
 if ($status === 'saved') {
-    $message = 'Beer list saved.';
+    $message = 'Beer list saved';
 } elseif ($status === 'cleared') {
-    $message = 'Beer list cleared.';
+    $message = 'Beer list cleared';
 } elseif ($status === 'removed') {
-    $message = 'Beers removed.';
+    $message = 'Beer(s) removed';
 }
 
 
@@ -278,7 +286,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 
-        $message = 'Beer list cleared.';
+        $message = 'Beer list cleared';
 
     } else {
 
@@ -430,7 +438,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $pdo->commit();
 
-                $message = 'Beer list saved.';
+                $message = 'Beer list saved';
 
             } catch (Throwable $exception) {
 
@@ -561,6 +569,22 @@ pageStart($pageHeading);
 
 
 <style>
+    :root {
+        --cream-page: #e8d5a0;
+        --cream-page-light: #efe0b0;
+        --cream: #fff8e1;
+        --gold: #c4a135;
+        --navy: #1b3a6b;
+        --navy-dark: #0f2347;
+        --red: #a31c2b;
+        --muted: #6b6250;
+    }
+
+    body {
+        background-color: var(--cream-page) !important;
+        background-image: radial-gradient(ellipse at top, var(--cream-page-light) 0%, var(--cream-page) 50%, #d4b96a 100%) !important;
+        color: var(--navy) !important;
+    }
 
     .selection-page {
 
@@ -612,13 +636,13 @@ pageStart($pageHeading);
 
         padding: 0.65rem 1rem;
 
-        border: 1px solid #777;
+        border: 1px solid var(--gold);
 
         border-radius: 3px;
 
-        background: #fff;
+        background: var(--navy);
 
-        color: #111;
+        color: #fff;
 
         text-decoration: none;
 
@@ -634,13 +658,39 @@ pageStart($pageHeading);
 
     button:hover:not(:disabled) {
 
-        background: #f2f2f2;
+        background: var(--navy-dark);
 
         color: #111;
 
     }
 
 
+
+    .box-link {
+        background: transparent;
+        color: var(--navy);
+    }
+
+    .custom-beer-link {
+        background: var(--navy);
+        color: #fff;
+    }
+
+    .clear-list-button {
+        background: transparent;
+        color: var(--red);
+        border-color: var(--red);
+    }
+
+    .box-link:hover {
+        background: var(--navy-dark);
+        color: #fff;
+    }
+
+    .clear-list-button:hover:not(:disabled) {
+        background: var(--red);
+        color: #fff;
+    }
 
     button:disabled {
 
@@ -654,13 +704,14 @@ pageStart($pageHeading);
 
     .section-box {
 
-        border: 1px solid #ccc;
+        border: 1px solid var(--gold);
 
         padding: 1.25rem;
 
         margin: 1.5rem 0;
 
-        background: #fff;
+        background: rgba(255, 248, 225, 0.9);
+
 
     }
 
@@ -672,6 +723,11 @@ pageStart($pageHeading);
 
         margin-top: 0;
 
+    }
+
+    #custom-section,
+    #catalog-section {
+        margin-top: 1.5rem;
     }
 
 
@@ -698,7 +754,11 @@ pageStart($pageHeading);
 
         padding: 0.7rem;
 
-        border: 1px solid #777;
+        border: 1px solid var(--gold);
+
+        background: rgba(255, 248, 225, 0.9);
+
+        color: var(--navy);
 
         font-size: 1rem;
 
@@ -738,7 +798,7 @@ pageStart($pageHeading);
 
         padding: 0.8rem 0;
 
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid rgba(196, 161, 53, 0.45);
 
     }
 
@@ -784,7 +844,7 @@ pageStart($pageHeading);
 
     .beer-name {
 
-        color: #111;
+        color: var(--navy);
 
         font-weight: 700;
 
@@ -794,7 +854,7 @@ pageStart($pageHeading);
 
     .beer-meta {
 
-        color: #666;
+        color: var(--muted);
 
         line-height: 1.45;
 
@@ -816,9 +876,9 @@ pageStart($pageHeading);
 
         padding: 0.75rem;
 
-        border: 1px solid #aaa;
+        border: 1px solid var(--gold);
 
-        background: #fafafa;
+        background: rgba(255, 248, 225, 0.9);
 
         opacity: 1;
 
@@ -860,6 +920,10 @@ pageStart($pageHeading);
 
         margin: 1.25rem auto 0;
 
+    }
+
+    #load-more-button[hidden] {
+        display: none !important;
     }
 
 
@@ -918,51 +982,94 @@ pageStart($pageHeading);
 
 
 
-        .selection-actions,
-
-        .action-group,
-
-        .save-bar {
-
+        .selection-actions {
             align-items: stretch;
-
             flex-direction: column;
-
+            gap: 0.75rem;
         }
 
+        .action-group {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
 
+        .action-group .box-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+            margin: 0;
+            text-align: center;
+        }
 
-        .box-link,
+        .selection-actions > form {
+            width: 100%;
+        }
 
-        .selection-actions form,
+        .selection-actions > form button {
+            width: 100%;
+            margin: 0;
+        }
 
-        .selection-actions button,
+        .search-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .search-form input {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        .search-form .favorites-filter {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .search-form .favorites-filter input {
+            width: 18px;
+            margin: 0;
+        }
+
+        .search-form > button {
+            width: auto;
+            margin: 0;
+        }
+
+        .save-bar {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            gap: 0.5rem;
+        }
 
         .save-bar button {
-
-            width: 100%;
-
-            box-sizing: border-box;
-
-            text-align: center;
-
+            width: auto;
+            flex: 1 1 0;
+            margin: 0;
         }
 
 
 
         .beer-item {
-
-            grid-template-columns: 25px 1fr;
+            grid-template-columns: 22px minmax(0, 1fr) auto;
+            gap: 0.5rem;
+            padding: 0.65rem 0;
 
         }
 
 
 
         .favorite-button {
-
-            grid-column: 2;
-
-            justify-self: start;
+            padding: 0.4rem 0.55rem;
+            font-size: 0.85rem;
+            align-self: start;
 
         }
 
@@ -984,13 +1091,13 @@ pageStart($pageHeading);
 
             <a
 
-                class="box-link"
+                class="box-link back-link"
 
                 href="<?= selectionHTML($backURL) ?>"
 
             >
 
-                Back
+                <?= selectionHTML($backLabel) ?>
 
             </a>
 
@@ -998,7 +1105,7 @@ pageStart($pageHeading);
 
             <a
 
-                class="box-link"
+                class="box-link custom-beer-link"
 
                 href="custom_beer.php?<?= $eventID !== ''
 
@@ -1190,6 +1297,8 @@ pageStart($pageHeading);
 
                     value="1"
 
+                    class="remove-selected-button"
+
                 >
 
                     Remove Selected Beers
@@ -1301,6 +1410,8 @@ pageStart($pageHeading);
                     name="clear_list"
 
                     value="1"
+
+                    class="clear-list-button"
 
                     onclick="return confirm('Clear all selected beers?');"
 
@@ -1765,6 +1876,10 @@ async function searchCatalogBeers(query, cursor) {
 
         catalogSection.hidden = false;
 
+        loadMoreButton.hidden = true;
+
+        nextCursor = null;
+
         return;
 
     }
@@ -1786,6 +1901,10 @@ async function searchCatalogBeers(query, cursor) {
 
 
     loadMoreButton.hidden =
+
+        favoritesOnly ||
+
+        apiResults.children.length === 0 ||
 
         !Boolean(result.has_more);
 

@@ -28,8 +28,8 @@ $containers = $statement->fetchAll();
 $isFestival = $event['Type'] === 'festival';
 $label = $isFestival ? 'stand' : 'location';
 $labelPlural = $isFestival ? 'stands' : 'stops';
-$sectionHeading = $isFestival ? 'Festival stands' : 'Tour stops';
-$addLabel = $isFestival ? 'Add stand' : 'Add tour stop';
+$sectionHeading = $isFestival ? 'Festival Stands' : 'Tour Stops';
+$addLabel = $isFestival ? 'Add Stand' : 'Add Tour Stop';
 $canOpen = $containers !== [];
 
 foreach ($containers as $container) {
@@ -43,6 +43,24 @@ pageStart('Set up ' . $event['Title']);
 ?>
 
 <style>
+    :root {
+        --cream-page: #e8d5a0;
+        --cream-page-light: #efe0b0;
+        --cream: #fff8e1;
+        --gold: #c4a135;
+        --navy: #1b3a6b;
+        --navy-dark: #0f2347;
+    }
+
+    body {
+        background-color: var(--cream-page) !important;
+        background-image: radial-gradient(ellipse at top, var(--cream-page-light) 0%, var(--cream-page) 50%, #d4b96a 100%) !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+        background-size: cover !important;
+        color: var(--navy) !important;
+    }
+
     .container-page {
         max-width: 1100px;
         margin: 0 auto;
@@ -53,15 +71,15 @@ pageStart('Set up ' . $event['Title']);
     }
 
     .container-intro {
-        color: #666;
+        color: var(--navy);
         margin-bottom: 1.5rem;
     }
 
     .section-box {
         margin: 1.5rem 0;
         padding: 1.25rem;
-        border: 1px solid #ccc;
-        background: #fff;
+        border: 1px solid var(--gold);
+        background: rgba(255, 248, 225, 0.9);
     }
 
     .section-box h2 {
@@ -80,8 +98,8 @@ pageStart('Set up ' . $event['Title']);
         align-items: center;
         gap: 1rem;
         padding: 1rem;
-        border: 1px solid #ccc;
-        background: #fff;
+        border: 1px solid var(--gold);
+        background: rgba(255, 248, 225, 0.9);
     }
 
     .container-card .button,
@@ -89,10 +107,11 @@ pageStart('Set up ' . $event['Title']);
     .container-actions a {
         display: inline-block;
         padding: 0.65rem 1rem;
-        border: 1px solid #777;
+        border: 1px solid var(--gold);
         border-radius: 3px;
-        background: #fff;
-        color: #111;
+        background: var(--navy);
+        color: #fff;
+        font-weight: 600;
         text-decoration: none;
         cursor: pointer;
         font-size: 1rem;
@@ -101,7 +120,17 @@ pageStart('Set up ' . $event['Title']);
     .container-card .button:hover,
     .container-actions button:hover:not(:disabled),
     .container-actions a:hover {
-        background: #f2f2f2;
+        background: var(--navy-dark);
+    }
+
+    .container-actions a {
+        background: transparent;
+        color: var(--navy);
+    }
+
+    .container-actions a:hover {
+        background: var(--navy);
+        color: #fff;
     }
 
     .container-actions button:disabled {
@@ -111,7 +140,7 @@ pageStart('Set up ' . $event['Title']);
 
     .container-card p {
         margin: 0.35rem 0 0;
-        color: #666;
+        color: var(--navy);
     }
 
     .container-actions {
@@ -156,7 +185,7 @@ pageStart('Set up ' . $event['Title']);
                             class="button"
                             href="edit-container-beers.php?container=<?= urlencode($container['ID']) ?>"
                         >
-                            Choose beers
+                            Choose Beers
                         </a>
                     </article>
                 <?php endforeach; ?>
@@ -172,7 +201,7 @@ pageStart('Set up ' . $event['Title']);
                 <input type="hidden" name="csrf_token" value="<?= html(csrfToken()) ?>">
                 <input type="hidden" name="event" value="<?= html($eventID) ?>">
                 <button type="submit" <?= $canOpen ? '' : 'disabled' ?>>
-                    Open event
+                    Open Event
                 </button>
             </form>
         </div>

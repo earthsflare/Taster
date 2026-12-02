@@ -66,6 +66,25 @@ pageStart('Create an event');
 ?>
 
 <style>
+    :root {
+        --cream: #fff8e1;
+        --cream-page: #e8d5a0;
+        --cream-page-light: #efe0b0;
+        --gold: #c4a135;
+        --navy: #1b3a6b;
+        --navy-dark: #0f2347;
+        --red: #a31c2b;
+    }
+
+    body {
+        background-color: var(--cream-page) !important;
+        background-image: radial-gradient(ellipse at top, var(--cream-page-light) 0%, var(--cream-page) 50%, #d4b96a 100%) !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+        background-size: cover !important;
+        color: var(--navy) !important;
+    }
+
     .event-form-page {
         max-width: 1100px;
         margin: 0 auto;
@@ -95,17 +114,19 @@ pageStart('Create an event');
         box-sizing: border-box;
         width: 100%;
         padding: 0.75rem;
-        border: 1px solid #777;
+        border: 1px solid var(--gold);
         border-radius: 0;
-        background: #fff;
+        background: rgba(255, 248, 225, 0.9);
+        color: var(--navy);
         font: inherit;
     }
 
     .event-form button {
-        border: 1px solid #777;
+        border: 1px solid var(--gold);
         border-radius: 3px;
-        background: #fff;
-        color: #111;
+        background: var(--navy);
+        color: #fff;
+        font-weight: 600;
     }
 
     .event-form button {
@@ -121,14 +142,14 @@ pageStart('Create an event');
         box-sizing: border-box;
         margin: 0 0 1rem;
         padding: 0.7rem 0.9rem;
-        border: 1px solid #777;
-        background: #fff;
-        color: #111;
+        border: 1px solid var(--gold);
+        background: rgba(255, 248, 225, 0.9);
+        color: var(--red);
     }
 
     .event-form input.invalid,
     .event-form select.invalid {
-        border: 2px solid #111;
+        border: 2px solid var(--red);
     }
 
     @keyframes event-field-shake {
@@ -186,13 +207,13 @@ pageStart('Create an event');
             Event type
             <select name="type" required>
                 <option value="">Choose an event type</option>
-                <option value="small" <?= $type === 'small' ? 'selected' : '' ?>>Small gathering</option>
-                <option value="festival" <?= $type === 'festival' ? 'selected' : '' ?>>Beer festival</option>
-                <option value="tour" <?= $type === 'tour' ? 'selected' : '' ?>>Beer tour</option>
+            <option value="small" <?= $type === 'small' ? 'selected' : '' ?>>Small Gathering</option>
+            <option value="festival" <?= $type === 'festival' ? 'selected' : '' ?>>Beer Festival</option>
+            <option value="tour" <?= $type === 'tour' ? 'selected' : '' ?>>Beer Tour</option>
             </select>
         </label>
 
-        <button type="submit">Create draft event</button>
+        <button type="submit">Create Draft Event</button>
     </form>
 </main>
 
