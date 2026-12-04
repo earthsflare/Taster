@@ -50,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Give the host the same active-event context used by reviews.php.
 $_SESSION['event_id'] = (string) $event['ID'];
 $_SESSION['event_code'] = (string) $event['JoinCode'];
-$_SESSION['participant_id'] = (string) $event['HostID'];
 unset($_SESSION['anonymous']);
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')

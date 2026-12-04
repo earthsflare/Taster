@@ -29,6 +29,11 @@ if (!$event) {
     exit('You are not registered for this event.');
 }
 
+// Redirect to host-lobby if host detected
+if ((string) $event['HostID'] === (string) $event['AccountID']) {
+    redirect('host-lobby.php');
+}
+
 /* ---------- PAGE CONTENT ---------- */
 ob_start();
 ?>

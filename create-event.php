@@ -56,6 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $statement->execute([$hostID, $eventID]);
             $pdo->commit();
+
+            $_SESSION['event_id'] = $eventID;
+            $_SESSION['participant_id'] = $hostParticipantID;
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
