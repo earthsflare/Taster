@@ -76,7 +76,6 @@ $reviews = $stmt->fetchAll();
     </style>
 </head>
 <body>
-    <nav class="top-nav"><a href="account.php">My Account</a><a href="index.php">Home</a></nav>
     <h1><?= h($event['Title']) ?> Reviews</h1>
     <p>This event is archived. Reviews can be viewed but not edited.</p>
     <?php if (!$reviews): ?>
@@ -101,3 +100,5 @@ $reviews = $stmt->fetchAll();
     <a href="account.php" class="back-link">&larr; Back to Account</a>
 </body>
 </html>
+
+<?php require __DIR__ . '/layout.php'; ?>

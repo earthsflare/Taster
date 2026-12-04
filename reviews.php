@@ -270,12 +270,6 @@ $reviews = $stmt->fetchAll();
     </style>
 </head>
 <body>
-    <nav class="top-nav">
-        <?php if ($accountID !== null): ?><a href="account.php">My Account</a><?php endif; ?>
-        <a href="event-lobby.php">Event Lobby</a>
-        <a href="index.php">Home</a>
-    </nav>
-
     <h1><?= h($event['Title']) ?> Reviews</h1>
 
     <?php if ($message): ?>
@@ -381,3 +375,5 @@ $reviews = $stmt->fetchAll();
     </script>
 </body>
 </html>
+
+<?php require __DIR__ . '/layout.php'; ?>

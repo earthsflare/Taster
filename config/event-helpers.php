@@ -105,8 +105,8 @@ function containerForHost(
         'SELECT bc.*, e.Type AS EventType, e.State AS EventState
          FROM BeerContainer bc
          JOIN Events e ON e.ID = bc.EventID
-         JOIN Participants host ON host.ID = e.HostID
-         WHERE bc.ID = ? AND host.AccountID = ?'
+         JOIN Accounts host ON host.ID = e.HostID
+         WHERE bc.ID = ? AND host.ID = ?'
     );
     $statement->execute([$containerID, $accountID]);
     $container = $statement->fetch();

@@ -16,6 +16,24 @@ if (!$credentials) {
 
 $accountID = (string) $credentials->user['sub'];
 
+$archivedEventsStatement = $pdo->prepare(
+    "SELECT e.ID, e.Title, e.Type, e.State, e.CreatedAt,
+            COUNT(DISTINCT r.ID) AS review_count
+     FROM Events e
+     INNER JOIN Participants event_participant
+         ON event_participant.EventID = e.ID
+     LEFT JOIN Participants review_participant
+         ON review_participant.EventID = e.ID
+     LEFT JOIN Reviews r
+         ON r.ParticipantID = review_participant.ID
+     WHERE event_participant.AccountID = :account_id
+       AND LOWER(e.State) IN ('open', 'ongoing', 'archived')
+     GROUP BY e.ID, e.Title, e.Type, e.State, e.CreatedAt
+     ORDER BY e.CreatedAt DESC, e.Title ASC"
+);
+$archivedEventsStatement->execute([':account_id' => $credentials->user['sub']]);
+$archivedEvents = $archivedEventsStatement->fetchAll();
+
 function h(mixed $value): string
 {
     return htmlspecialchars(
@@ -381,6 +399,34 @@ $archivedEvents = $stmt->fetchAll();
     </div>
 
     <div class="section-card">
+        <h2>Event Statistics</h2>
+        <?php if ($archivedEvents === []): ?>
+            <p class="empty-state">No active or past events found.</p>
+        <?php else: ?>
+            <p class="empty-state">Select an event to view its current ratings and beer results.</p>
+            <div class="archived-event-grid">
+                <?php foreach ($archivedEvents as $event): ?>
+                    <a class="archived-event-card" href="stats.php?event=<?= urlencode((string) $event['ID']) ?>">
+                        <h3><?= htmlspecialchars((string) $event['Title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                        <span class="archived-event-meta">
+                            <?= htmlspecialchars((string) $event['Type'], ENT_QUOTES, 'UTF-8') ?>
+                            &middot;
+                            <?= htmlspecialchars((string) $event['State'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                        <span class="archived-event-meta">
+                            <?= htmlspecialchars((string) $event['CreatedAt'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                        <span class="archived-event-stat">
+                            <?= (int) $event['review_count'] ?> review<?= (int) $event['review_count'] === 1 ? '' : 's' ?>
+                        </span>
+                        <span class="archived-event-action">View event stats &rarr;</span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div class="section-card">
         <h2>Archived Events</h2>
 
         <?php if (!$archivedEvents): ?>
@@ -412,3 +458,6 @@ $archivedEvents = $stmt->fetchAll();
     </a>
 </body>
 </html>
+
+<?php require __DIR__ . '/layout.php'; ?>
+<?php pageEnd(); ?>

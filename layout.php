@@ -26,6 +26,7 @@ $hasLayoutContent = $pageHeading !== '' || $pageAside !== '' ||
     trim($pageContent) !== '' || $footerText !== '';
 
 $isLoggedIn = !empty($_SESSION['account_id']);
+$isInEvent = !empty($_SESSION['event_id']);
 $rawName = (string) ($_SESSION['display_name'] ?? 'Account');
 if (str_contains($rawName, '@')) {
     $local = explode('@', $rawName)[0];
@@ -264,9 +265,13 @@ $escape = static fn (string $value): string =>
 </head>
 <body class="<?= $escape($bodyClass) ?>">
     <nav class="top-nav" aria-label="Main navigation">
+        <a href="index.php" class="pill-btn">Home</a>
         <a href="about.php" class="pill-btn">About</a>
         <a href="host.php" class="pill-btn">Host Event</a>
 
+        <?php if ($isInEvent): ?>
+            <a href="event-lobby.php" class="pill-btn">Event Lobby</a>
+        <?php endif; ?>
         <?php if ($isLoggedIn): ?>
             <a href="account.php" class="pill-btn user-pill">
                 <?= $escape($displayName) ?>
